@@ -1,25 +1,24 @@
-# ---- Base image ----
 FROM python:3.12-slim
 
-# Prevents Python from writing .pyc files & buffers stdout (good for logs)
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# Set working directory
 WORKDIR /app
 
-# Install only what's needed to build wheels, then clean up
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy app code
-COPY app.py .
+COPY app.py weather_service.py database.py ./
 COPY templates/ templates/
-COPY images/ images/
+COPY static/ static/
 
-# Flask default port
+# Run as a normal user. /app/data holds the SQLite file when no DATABASE_URL is set.
+RUN useradd --create-home appuser && mkdir -p data && chown appuser data
+USER appuser
+
 EXPOSE 5000
 
-# Use gunicorn in prod instead of flask's dev server
-RUN pip install --no-cache-dir gunicorn
-CMD ["gunicorn", "-b", "0.0.0.0:5000", "app:app"]
+HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:5000/health', timeout=4)"
+
+CMD ["gunicorn", "-b", "0.0.0.0:5000", "--workers", "2", "--threads", "4", "--timeout", "60", "app:app"]

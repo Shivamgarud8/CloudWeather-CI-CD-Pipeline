@@ -2,349 +2,151 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Weather App</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
-    
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-    
-    body { 
-      font-family: 'Poppins', sans-serif; 
-      background: linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%);
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      color: #fff;
-      position: relative;
-      overflow: hidden;
-    }
-    
-    /* Floating clouds animation */
-    .cloud {
-      position: absolute;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 100px;
-      animation: float 20s infinite ease-in-out;
-    }
-    
-    .cloud:before, .cloud:after {
-      content: '';
-      position: absolute;
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 100px;
-    }
-    
-    .cloud1 {
-      width: 120px;
-      height: 40px;
-      top: 20%;
-      left: -120px;
-      animation-delay: 0s;
-    }
-    
-    .cloud1:before {
-      width: 50px;
-      height: 50px;
-      top: -25px;
-      left: 10px;
-    }
-    
-    .cloud1:after {
-      width: 60px;
-      height: 40px;
-      top: -15px;
-      right: 15px;
-    }
-    
-    .cloud2 {
-      width: 100px;
-      height: 35px;
-      top: 60%;
-      left: -100px;
-      animation-delay: 7s;
-    }
-    
-    .cloud2:before {
-      width: 40px;
-      height: 40px;
-      top: -20px;
-      left: 15px;
-    }
-    
-    .cloud2:after {
-      width: 50px;
-      height: 35px;
-      top: -12px;
-      right: 10px;
-    }
-    
-    .cloud3 {
-      width: 140px;
-      height: 45px;
-      top: 40%;
-      left: -140px;
-      animation-delay: 14s;
-    }
-    
-    .cloud3:before {
-      width: 55px;
-      height: 55px;
-      top: -28px;
-      left: 20px;
-    }
-    
-    .cloud3:after {
-      width: 65px;
-      height: 45px;
-      top: -18px;
-      right: 18px;
-    }
-    
-    @keyframes float {
-      0%, 100% {
-        transform: translateX(0) translateY(0);
-      }
-      50% {
-        transform: translateX(calc(100vw + 200px)) translateY(-20px);
-      }
-    }
-    
-    /* Sparkle animation */
-    .sparkle {
-      position: absolute;
-      width: 4px;
-      height: 4px;
-      background: white;
-      border-radius: 50%;
-      animation: sparkle 3s infinite;
-      opacity: 0;
-    }
-    
-    @keyframes sparkle {
-      0%, 100% { opacity: 0; transform: scale(0); }
-      50% { opacity: 1; transform: scale(1); }
-    }
-    
-    .sparkle:nth-child(1) { top: 15%; left: 20%; animation-delay: 0s; }
-    .sparkle:nth-child(2) { top: 25%; left: 80%; animation-delay: 1s; }
-    .sparkle:nth-child(3) { top: 70%; left: 15%; animation-delay: 2s; }
-    .sparkle:nth-child(4) { top: 80%; left: 85%; animation-delay: 0.5s; }
-    .sparkle:nth-child(5) { top: 50%; left: 50%; animation-delay: 1.5s; }
-    
-    .container {
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(10px);
-      padding: 60px 50px 40px;
-      border-radius: 30px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      animation: fadeIn 1s ease-in;
-      position: relative;
-      z-index: 10;
-      text-align: center;
-    }
-    
-    @keyframes fadeIn {
-      from { 
-        opacity: 0; 
-        transform: translateY(-20px);
-      }
-      to { 
-        opacity: 1; 
-        transform: translateY(0);
-      }
-    }
-    
-    h1 { 
-      font-size: 3em; 
-      margin-bottom: 10px;
-      font-weight: 600;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
-      animation: bounce 2s infinite;
-    }
-    
-    @keyframes bounce {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    
-    p {
-      font-size: 1.1em;
-      margin-bottom: 30px;
-      font-weight: 300;
-      opacity: 0.95;
-    }
-    
-    form { 
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-    }
-    
-    input[type="text"] { 
-      padding: 15px 25px; 
-      width: 300px; 
-      border: none; 
-      border-radius: 50px;
-      text-align: center;
-      font-size: 16px;
-      font-family: 'Poppins', sans-serif;
-      background: rgba(255, 255, 255, 0.95);
-      color: #333;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    }
-    
-    input[type="text"]:focus {
-      outline: none;
-      transform: scale(1.05);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-    }
-    
-    input[type="text"]::placeholder {
-      color: #999;
-    }
-    
-    input[type="submit"] { 
-      padding: 15px 35px; 
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white; 
-      border: none; 
-      border-radius: 50px; 
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: 'Poppins', sans-serif;
-      transition: all 0.3s ease;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    }
-    
-    input[type="submit"]:hover { 
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
-    }
-    
-    input[type="submit"]:active {
-      transform: translateY(0);
-    }
-
-    /* Portfolio credit */
-    .portfolio-credit {
-      margin-top: 30px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.3);
-      font-size: 0.85em;
-      font-weight: 300;
-      opacity: 0.9;
-      letter-spacing: 0.3px;
-    }
-
-    .portfolio-credit a {
-      color: #fff;
-      font-weight: 600;
-      text-decoration: none;
-      background: rgba(255, 255, 255, 0.2);
-      padding: 4px 12px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      transition: all 0.3s ease;
-      display: inline-block;
-      margin-top: 6px;
-    }
-
-    .portfolio-credit a:hover {
-      background: rgba(255, 255, 255, 0.35);
-      transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-    
-    /* Sun animation */
-    .sun {
-      position: absolute;
-      top: 30px;
-      right: 30px;
-      width: 80px;
-      height: 80px;
-      background: #FFD700;
-      border-radius: 50%;
-      box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
-      animation: rotate 20s linear infinite;
-      z-index: 5;
-    }
-    
-    .sun:before {
-      content: '';
-      position: absolute;
-      top: -10px;
-      left: -10px;
-      right: -10px;
-      bottom: -10px;
-      background: radial-gradient(circle, rgba(255, 215, 0, 0.3) 0%, transparent 70%);
-      border-radius: 50%;
-      animation: pulse 2s ease-in-out infinite;
-    }
-    
-    @keyframes rotate {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 0.6; }
-      50% { transform: scale(1.2); opacity: 0.3; }
-    }
-    
-    @media (max-width: 600px) {
-      .container {
-        padding: 40px 30px 30px;
-      }
-      
-      h1 {
-        font-size: 2.2em;
-      }
-      
-      input[type="text"] {
-        width: 250px;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CloudWeather dashboard</title>
+  <meta name="description" content="Live weather, air quality and water conditions for any place.">
+  <meta name="theme-color" content="#0b3f86">
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
-  <!-- Animated sun -->
-  <div class="sun"></div>
-  
-  <!-- Floating clouds -->
-  <div class="cloud cloud1"></div>
-  <div class="cloud cloud2"></div>
-  <div class="cloud cloud3"></div>
-  
-  <!-- Sparkles -->
-  <div class="sparkle"></div>
-  <div class="sparkle"></div>
-  <div class="sparkle"></div>
-  <div class="sparkle"></div>
-  <div class="sparkle"></div>
-  
-  <div class="container">
-    <h1>🌤️ Weather Finder</h1>
-    <p>Enter your city name to get the current weather details.</p>
-    <form method="POST" action="/weather">
-      <input type="text" name="city" placeholder="Enter city name" required>
-      <input type="submit" value="Get Weather">
-    </form>
+<body data-scene="clear" data-day="1">
 
-    <!-- Portfolio Credit -->
-    <div class="portfolio-credit">
-      Built by <strong>Shivam Garud</strong> — Cloud &amp; DevOps Engineer<br>
-      <a href="https://shivam-garud.vercel.app/" target="_blank" rel="noopener noreferrer">🚀 Visit Portfolio</a>
+<!-- Shared icons and the lens filter that bends the sky behind the glass -->
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="lens" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.006 0.009" numOctaves="2" seed="8" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="3" result="soft"/>
+      <feDisplacementMap in="SourceGraphic" in2="soft" scale="90" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <symbol id="i-sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="6.5" fill="#ffd166"/><g stroke="#ffd166" stroke-width="2.2" stroke-linecap="round"><path d="M16 3v3M16 26v3M3 16h3M26 16h3M6.8 6.8l2.1 2.1M23.1 23.1l2.1 2.1M6.8 25.2l2.1-2.1M23.1 8.9l2.1-2.1"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 32 32"><path d="M25 19.500A10.500 10.500 0 0 1 12.500 7a10.500 10.500 0 1 0 12.500 12.500z" fill="#dfe6ff"/></symbol>
+    <symbol id="i-cloudy" viewBox="0 0 32 32"><circle cx="12" cy="12" r="5" fill="#ffd166"/><path d="M10 25a5.500 5.500 0 0 1 .6-11 7 7 0 0 1 13.300 1.800A4.700 4.700 0 0 1 23.500 25z" fill="#eaf2fb"/></symbol>
+    <symbol id="i-rain" viewBox="0 0 32 32"><path d="M9.500 20a5.500 5.500 0 0 1 .6-11 7 7 0 0 1 13.300 1.800A4.700 4.700 0 0 1 23 20z" fill="#eaf2fb"/><g stroke="#7cc4ff" stroke-width="2.200" stroke-linecap="round"><path d="M11 23.500l-1.200 3.500M16.500 23.500l-1.200 3.500M22 23.500l-1.200 3.500"/></g></symbol>
+    <symbol id="i-snow" viewBox="0 0 32 32"><path d="M9.500 20a5.500 5.500 0 0 1 .6-11 7 7 0 0 1 13.300 1.800A4.700 4.700 0 0 1 23 20z" fill="#eaf2fb"/><g fill="#ffffff"><circle cx="10.500" cy="25" r="1.500"/><circle cx="16" cy="27.500" r="1.500"/><circle cx="21.500" cy="25" r="1.500"/></g></symbol>
+    <symbol id="i-fog" viewBox="0 0 32 32"><g stroke="#e3ebf2" stroke-width="2.400" stroke-linecap="round"><path d="M8 10h15M5 15.500h21M8 21h18M11 26h10"/></g></symbol>
+    <symbol id="i-storm" viewBox="0 0 32 32"><path d="M9.500 19a5.500 5.500 0 0 1 .6-11 7 7 0 0 1 13.300 1.800A4.700 4.700 0 0 1 23 19z" fill="#d7deea"/><path d="M17.500 16l-5 7h3.500l-1.500 6 6-8h-3.700l2-5z" fill="#ffd166"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/></g></symbol>
+    <symbol id="i-locate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="6"/><path d="M12 2.500V6M12 18v3.500M2.500 12H6M18 12h3.500"/></g><circle cx="12" cy="12" r="2" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<div class="sky" aria-hidden="true">
+  <div class="drop drop-a"></div><div class="drop drop-b"></div><div class="drop drop-c"></div>
+  <canvas id="sky-canvas"></canvas>
+</div>
+
+<header class="topbar">
+  <a class="brand" href="/">CloudWeather</a>
+  <form id="search-form" class="search glass" role="search" autocomplete="off">
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input id="search-input" type="text" maxlength="100" placeholder="Search a city, for example Pune"
+           aria-label="Search a city" role="combobox" aria-expanded="false" aria-controls="suggestions" aria-autocomplete="list">
+    <button type="submit" class="button">Search</button>
+    <ul id="suggestions" class="suggestions" role="listbox" aria-label="Matching places" hidden></ul>
+  </form>
+  <button id="locate" type="button" class="round glass" aria-label="Use my location" title="Use my location">
+    <svg class="icon" aria-hidden="true"><use href="#i-locate"/></svg>
+  </button>
+</header>
+
+<p id="message" class="message" role="alert" hidden></p>
+
+<main id="dashboard" aria-busy="true" class="is-empty">
+
+  <section class="card glass lens hero" data-tilt>
+    <div class="hero-text">
+      <h1 id="place-name">Loading…</h1>
+      <p id="place-area" class="soft"></p>
+      <p class="hero-temp"><span id="temperature">–</span></p>
+      <p class="hero-condition"><svg class="scene-icon" aria-hidden="true"><use id="condition-icon" href="#i-sun"/></svg><span id="condition"></span></p>
+      <p class="hero-range"><span>Min <b id="temp-min">–</b></span><span>Max <b id="temp-max">–</b></span><span>Feels like <b id="feels-like">–</b></span></p>
+      <p id="clock" class="soft small"></p>
     </div>
+    <div class="orb" id="orb">
+      <canvas id="orb-canvas" width="640" height="640" aria-hidden="true"></canvas>
+      <p class="orb-label"><b id="humidity">–</b><span>Humidity</span></p>
+    </div>
+  </section>
+
+  <section class="card glass lens score" data-tilt>
+    <h2>Outdoor score</h2>
+    <p class="figure"><span id="score">–</span><small>/100</small> <span id="score-label" class="figure-note"></span></p>
+    <div class="meter" aria-hidden="true"><i id="score-bar"></i></div>
+    <ul id="score-reasons" class="reasons"></ul>
+    <p class="soft small">Starts at 100. Heat, cold, bad air, strong UV, rain and wind take points away.</p>
+  </section>
+
+  <section class="card glass insights">
+    <h2>What to know now</h2>
+    <dl id="insights"></dl>
+  </section>
+
+  <section class="card glass air" data-tilt>
+    <h2>Air quality</h2>
+    <div id="air-body">
+      <p class="figure"><span id="aqi">–</span><small>US AQI</small></p>
+      <p class="status"><i id="aqi-dot" class="dot"></i><span id="aqi-label"></span></p>
+      <div class="scale" aria-hidden="true">
+        <i class="good"></i><i class="warning"></i><i class="serious"></i><i class="critical"></i><b id="aqi-marker"></b>
+      </div>
+      <div class="scale-labels" aria-hidden="true"><span>0</span><span>50</span><span>100</span><span>200</span><span>300+</span></div>
+      <ul id="pollutants" class="pollutants"></ul>
+      <p class="soft small">µg/m³ this hour. The line on each bar is the WHO guideline, which is a daily average (8 hours for ozone).</p>
+    </div>
+    <p id="air-empty" class="empty" hidden>No air quality data for this place right now.</p>
+  </section>
+
+  <section class="card glass water" data-tilt>
+    <h2>Water</h2>
+    <dl id="water" class="facts"></dl>
+    <p id="water-note" class="soft small"></p>
+  </section>
+
+  <section class="tiles" aria-label="More conditions">
+    <div class="card glass tile" data-tilt><h2>Wind</h2><p class="figure"><span id="wind">–</span><small>km/h</small></p><p id="wind-note" class="soft"></p>
+      <svg class="compass" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path id="wind-arrow" d="M24 8l6 14h-4.500v17h-3V22H18z"/></svg></div>
+    <div class="card glass tile" data-tilt><h2>UV index</h2><p class="figure"><span id="uv">–</span></p><p id="uv-note" class="soft"></p></div>
+    <div class="card glass tile" data-tilt><h2>Pressure</h2><p class="figure"><span id="pressure">–</span><small>hPa</small></p><p id="pressure-note" class="soft"></p></div>
+    <div class="card glass tile" data-tilt><h2>Visibility</h2><p class="figure"><span id="visibility">–</span><small>km</small></p><p id="visibility-note" class="soft"></p></div>
+    <div class="card glass tile" data-tilt><h2>Dew point</h2><p class="figure"><span id="dew">–</span></p><p id="dew-note" class="soft"></p></div>
+    <div class="card glass tile" data-tilt><h2>Sun</h2>
+      <svg class="sun-arc" viewBox="0 0 120 58" aria-hidden="true"><path d="M8 52A52 46 0 0 1 112 52"/><line x1="2" y1="52" x2="118" y2="52"/><circle id="sun-dot" r="5"/></svg>
+      <p class="sun-times soft"><span>Up <b id="sunrise">–</b></span><span>Down <b id="sunset">–</b></span></p></div>
+  </section>
+
+  <div class="section-head">
+    <h2 id="charts-title">Next 24 hours</h2>
+    <button id="toggle-tables" type="button" class="button quiet" aria-pressed="false">Show as tables</button>
   </div>
+  <section class="charts" aria-labelledby="charts-title">
+    <figure class="card glass"><figcaption>Temperature, °C</figcaption><div class="legend"><span><i style="--c:var(--series-1)"></i>Temperature</span><span><i style="--c:var(--series-2)"></i>Feels like</span></div><div id="chart-temperature" class="chart"></div></figure>
+    <figure class="card glass"><figcaption>Chance of rain, %</figcaption><div id="chart-rain" class="chart"></div></figure>
+    <figure class="card glass" id="figure-aqi"><figcaption>Air quality, US AQI</figcaption><div id="chart-aqi" class="chart"></div></figure>
+    <figure class="card glass" id="figure-river"><figcaption>River flow by day, m³/s</figcaption><div id="chart-river" class="chart"></div></figure>
+  </section>
+
+  <section class="card glass week">
+    <h2>7-day forecast</h2>
+    <ol id="week"></ol>
+  </section>
+
+  <section class="card glass history">
+    <div class="card-head"><h2>Recent searches</h2><button id="clear-history" type="button" class="link" hidden>Clear</button></div>
+    <ul id="history"></ul>
+    <p id="history-empty" class="empty" hidden></p>
+  </section>
+</main>
+
+<footer class="footer glass">
+  <p>Made by <a href="https://www.linkedin.com/in/priti-garud-53a940245/" target="_blank" rel="noopener noreferrer">Priti Durgule</a></p>
+  <p class="small">Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> (CC BY 4.0). Air quality from CAMS, river flow from GloFAS.</p>
+</footer>
+
+<div id="tooltip" class="tooltip" hidden></div>
+
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/glass.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>
