@@ -1,152 +1,99 @@
-from flask import Flask, render_template, request
-import requests
 import logging
+import math
 import os
 
-app = Flask(__name__)
+from dotenv import load_dotenv
+from flask import Flask, jsonify, render_template, request
 
-# =========================
-# Logging Configuration
-# =========================
-logging.basicConfig(
-    filename='app.log',
-    level=logging.INFO,
-    format='%(asctime)s %(levelname)s %(message)s'
-)
+load_dotenv()
 
+import weather_service as weather  # noqa: E402  (needs .env loaded first)
+from database import History  # noqa: E402
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 logger = logging.getLogger(__name__)
-logger.setLevel(logging.INFO)
 
-# Test log
-logger.error("Test error log from Flask application")
-
-# =========================
-# OpenWeatherMap API
-# =========================
-API_KEY = os.getenv("OPENWEATHER_API_KEY", "803f77a96502ec00149f4b07055e5dd5")
-BASE_URL = "https://api.openweathermap.org/data/2.5/weather"
+app = Flask(__name__)
+history = History()
 
 
-# =========================
-# Home Route
-# =========================
-@app.route('/')
+def bad_request(message):
+    return jsonify({"error": message}), 400
+
+
+@app.get("/")
 def index():
-    logger.info("Home page opened")
-    return render_template('index.html')
+    return render_template("index.html")
 
 
-# =========================
-# Weather Route
-# =========================
-@app.route('/weather', methods=['POST'])
-def weather():
+@app.get("/health")
+def health():
+    return jsonify({"status": "ok", "database": {"type": history.kind, "connected": history.is_up()}})
 
-    city = request.form.get('city', '').strip()
 
-    # Empty city validation
-    if not city:
+@app.get("/api/search")
+def search():
+    """Place suggestions. /api/search?q=pun"""
+    query = request.args.get("q", "").strip()[:100]
+    return jsonify({"results": weather.search_places(query) if len(query) >= 2 else []})
 
-        logger.warning("City name not entered")
 
-        return render_template(
-            'result.html',
-            error="Please enter a city name",
-            weather=None
-        )
+@app.get("/api/dashboard")
+def dashboard():
+    """All conditions for one place. /api/dashboard?city=Pune or ?lat=18.52&lon=73.86&name=Pune
 
-    try:
-
-        logger.info(f"Fetching weather for city: {city}")
-
-        params = {
-            'q': city,
-            'appid': API_KEY,
-            'units': 'metric'
+    Add save=0 to leave the lookup out of the search history.
+    """
+    args = request.args
+    if "lat" in args or "lon" in args:
+        latitude, longitude = args.get("lat", type=float), args.get("lon", type=float)
+        valid = (latitude is not None and longitude is not None
+                 and math.isfinite(latitude) and math.isfinite(longitude)
+                 and abs(latitude) <= 90 and abs(longitude) <= 180)
+        if not valid:
+            return bad_request("lat must be between -90 and 90, and lon between -180 and 180.")
+        place = {
+            "name": args.get("name", "").strip()[:100] or "Selected location",
+            "region": args.get("region", "").strip()[:100],
+            "country": args.get("country", "").strip()[:100],
+            "latitude": latitude, "longitude": longitude,
         }
+    else:
+        city = args.get("city", "").strip()[:100]
+        if not city:
+            return bad_request("Enter a city name.")
+        place = weather.find_place(city)
 
-        # API request with timeout
-        response = requests.get(
-            BASE_URL,
-            params=params,
-            timeout=5
-        )
-
-        logger.info(f"API Status Code: {response.status_code}")
-
-        data = response.json()
-
-        # API error handling
-        if data.get('cod') != 200:
-
-            message = data.get('message', 'City not found')
-
-            logger.error(f"API Error: {message}")
-
-            return render_template(
-                'result.html',
-                error=message.capitalize(),
-                weather=None
-            )
-
-        # Weather data
-        weather_data = {
-            'city': data['name'],
-            'country': data['sys']['country'],
-            'temperature': round(data['main']['temp'], 1),
-            'description': data['weather'][0]['description'].title(),
-            'humidity': data['main']['humidity'],
-            'wind_speed': data['wind']['speed']
-        }
-
-        logger.info(f"Weather fetched successfully for {city}")
-
-        return render_template(
-            'result.html',
-            weather=weather_data,
-            error=None
-        )
-
-    except requests.exceptions.Timeout:
-
-        logger.exception("API Timeout Error")
-
-        return render_template(
-            'result.html',
-            error="API request timed out",
-            weather=None
-        )
-
-    except requests.exceptions.ConnectionError:
-
-        logger.exception("Network Connection Error")
-
-        return render_template(
-            'result.html',
-            error="Network connection error",
-            weather=None
-        )
-
-    except Exception as e:
-
-        logger.exception(f"Application Error: {str(e)}")
-
-        return render_template(
-            'result.html',
-            error=f"Error: {str(e)}",
-            weather=None
-        )
+    data = weather.build_dashboard(place)
+    if args.get("save") != "0":
+        history.save(data)
+    return jsonify(data)
 
 
-# =========================
-# Main
-# =========================
-if __name__ == '__main__':
+@app.get("/api/history")
+def list_history():
+    rows = history.recent()
+    if rows is None:
+        return jsonify({"error": "Search history is unavailable because the database is not reachable."}), 503
+    return jsonify({"results": rows, "database": history.kind})
 
-    logger.info("Flask application started")
 
-    app.run(
-        host='0.0.0.0',
-        port=5000,
-        debug=True
-    )
+@app.delete("/api/history")
+def clear_history():
+    if not history.clear():
+        return jsonify({"error": "Could not clear the history."}), 503
+    return jsonify({"cleared": True})
+
+
+@app.errorhandler(weather.WeatherError)
+def weather_error(error):
+    return jsonify({"error": str(error)}), error.status
+
+
+@app.errorhandler(500)
+def server_error(_error):
+    return jsonify({"error": "Something went wrong on the server. Try again."}), 500
+
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=int(os.getenv("PORT") or 5000))
